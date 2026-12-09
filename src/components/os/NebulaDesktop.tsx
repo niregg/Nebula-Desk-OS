@@ -107,7 +107,7 @@ export function NebulaDesktop() {
   const [muted, setMuted] = useState(false);
   const [zenMode, setZenMode] = useState(false);
   const [themePreset, setThemePreset] = useState<ThemePreset>("galaxy");
-  const [bgPosY, setBgPosY] = useState(100);
+  const [bgPosY, setBgPosY] = useState(72);
   const [rpgToast, setRpgToast] = useState<string | null>(null);
   const [startMenuOpen, setStartMenuOpen] = useState(false);
   const [clockText, setClockText] = useState("00:00");
@@ -431,12 +431,12 @@ export function NebulaDesktop() {
         </div>
       )}
 
-      {/* Main Desktop Area */}
-      <main className="relative z-10 flex-1 p-3 sm:p-5">
+      {/* Main Desktop Area (pointer-events-none on desktop so room hotspots & pan work cleanly) */}
+      <main className="relative z-10 flex-1 p-3 sm:p-5 select-none md:pointer-events-none">
         {/* Desktop Icon Rail (3x2 grid on mobile, vertical rail on desktop) */}
         <nav
           aria-label="Desktop Shortcuts"
-          className="grid grid-cols-3 md:flex md:flex-col gap-2.5 mb-4 md:mb-0 md:w-20"
+          className="pointer-events-auto grid grid-cols-3 md:flex md:flex-col gap-2.5 mb-4 md:mb-0 md:w-20"
         >
           {desktopIcons.map((item) => {
             const open = windows[item.id].isOpen;
@@ -466,7 +466,12 @@ export function NebulaDesktop() {
         </nav>
 
         {/* Window Canvas (Stacked on mobile, free-draggable on md+) */}
-        {!zenMode && (
+        {zenMode ? (
+          <div className="pointer-events-auto hidden md:inline-flex items-center gap-2 pixel-bevel bg-[#141028]/85 px-3 py-1.5 font-pixel text-[10px] text-[#C4B5FD] mt-2">
+            <span className="text-[#5EEAD4]">&gt;</span>
+            <span>ZEN MODE — DRAG BACKGROUND TO LOOK AROUND</span>
+          </div>
+        ) : (
           <div className="flex flex-col gap-4 md:block">
           <RetroWindow
             {...windows.pomodoro}

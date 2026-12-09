@@ -80,7 +80,7 @@ export function RetroWindow({
         ["--win-x" as string]: `${position.x}px`,
         ["--win-y" as string]: `${position.y}px`,
       }}
-      className={`pixel-bevel w-full ${widthClass} md:absolute md:left-[var(--win-x)] md:top-[var(--win-y)] flex flex-col`}
+      className={`pointer-events-auto pixel-bevel w-full ${widthClass} md:absolute md:left-[var(--win-x)] md:top-[var(--win-y)] flex flex-col`}
     >
       <header
         onPointerDown={handlePointerDown}

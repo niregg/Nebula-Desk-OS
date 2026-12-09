@@ -61,6 +61,81 @@
   animation: catBlink 4.2s infinite;
 }
 
+@keyframes crtCursorBlink {
+  0%, 49% {
+    opacity: 0.85;
+  }
+  50%, 100% {
+    opacity: 0.1;
+  }
+}
+
+.crt-cursor-blink {
+  animation: crtCursorBlink 1.1s steps(2) infinite;
+}
+
+@keyframes crtScanSweep {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(250%);
+  }
+}
+
+.crt-scan-sweep {
+  animation: crtScanSweep 4.5s linear infinite;
+}
+
+@keyframes leafBreeze {
+  0%, 100% {
+    transform: translate(0px, 0px) skewX(0deg);
+  }
+  50% {
+    transform: translate(2px, -1px) skewX(1.2deg);
+  }
+}
+
+.leaf-breeze {
+  animation: leafBreeze 4.8s ease-in-out infinite;
+}
+
+@keyframes steamGlow {
+  0%, 100% {
+    transform: translateY(2px) scaleY(0.95);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(-4px) scaleY(1.08);
+    opacity: 0.55;
+  }
+}
+
+.steam-glow {
+  animation: steamGlow 3.2s ease-in-out infinite;
+}
+
+@keyframes shootingStar {
+  0%, 72% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  76% {
+    opacity: 1;
+  }
+  88% {
+    transform: translate(-90px, 45px);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.shooting-star {
+  animation: shootingStar 7s linear infinite;
+}
+
 .pixel-bevel {
   background-color: var(--nebula-surface);
   border-top: 2px solid rgba(139, 92, 246, 0.72);

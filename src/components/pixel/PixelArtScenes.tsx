@@ -1,59 +1,142 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
 
-export function GalaxyBackdrop({ bgPosY = 100 }: { bgPosY?: number }) {
+export function GalaxyBackdrop({
+  bgPosY = 72,
+}: {
+  bgPosY?: number;
+}) {
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const dragRef = useRef<{
+    dragging: boolean;
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+  }>({ dragging: false, startX: 0, startY: 0, origX: 0, origY: 0 });
+
   const stars = [
-    { x: "8%", y: "14%", s: 3, d: "0s", c: "#F5F0FF" },
-    { x: "18%", y: "42%", s: 2, d: "0.7s", c: "#C084FC" },
-    { x: "27%", y: "19%", s: 4, d: "1.3s", c: "#5EEAD4" },
-    { x: "38%", y: "76%", s: 2, d: "0.4s", c: "#F5F0FF" },
-    { x: "52%", y: "11%", s: 3, d: "1.8s", c: "#A855F7" },
-    { x: "66%", y: "28%", s: 4, d: "0.9s", c: "#38BDF8" },
-    { x: "78%", y: "15%", s: 2, d: "2.1s", c: "#F5F0FF" },
-    { x: "86%", y: "54%", s: 3, d: "0.3s", c: "#C084FC" },
-    { x: "91%", y: "22%", s: 3, d: "1.5s", c: "#5EEAD4" },
-    { x: "12%", y: "82%", s: 3, d: "1.1s", c: "#A855F7" },
-    { x: "72%", y: "79%", s: 2, d: "0.6s", c: "#F5F0FF" },
-    { x: "45%", y: "48%", s: 2, d: "2.4s", c: "#C084FC" },
+    { x: "38%", y: "18%", s: 3, d: "0s", c: "#F5F0FF" },
+    { x: "44%", y: "28%", s: 2, d: "0.7s", c: "#C084FC" },
+    { x: "52%", y: "16%", s: 4, d: "1.3s", c: "#5EEAD4" },
+    { x: "66%", y: "26%", s: 3, d: "0.9s", c: "#38BDF8" },
+    { x: "76%", y: "20%", s: 2, d: "2.1s", c: "#F5F0FF" },
+    { x: "22%", y: "32%", s: 3, d: "1.5s", c: "#5EEAD4" },
+    { x: "84%", y: "36%", s: 3, d: "0.3s", c: "#C084FC" },
   ];
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 bottom-11 overflow-hidden z-0 bg-[#080612]">
-      <Image
-        src="/galaxy-desk-bg.jpg"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover"
-        style={{
-          imageRendering: "pixelated",
-          objectPosition: `50% ${bgPosY}%`,
-        }}
-      />
+    <div
+      aria-hidden="true"
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        dragRef.current = {
+          dragging: true,
+          startX: e.clientX,
+          startY: e.clientY,
+          origX: pan.x,
+          origY: pan.y,
+        };
+      }}
+      onPointerMove={(e) => {
+        if (!dragRef.current.dragging) return;
+        const dx = e.clientX - dragRef.current.startX;
+        const dy = e.clientY - dragRef.current.startY;
+        setPan({
+          x: Math.max(-56, Math.min(56, dragRef.current.origX + dx)),
+          y: Math.max(-32, Math.min(32, dragRef.current.origY + dy)),
+        });
+      }}
+      onPointerUp={() => {
+        dragRef.current.dragging = false;
+      }}
+      onPointerCancel={() => {
+        dragRef.current.dragging = false;
+      }}
+      className="fixed inset-x-0 top-0 bottom-11 overflow-hidden z-0 bg-[#080612] md:cursor-grab md:active:cursor-grabbing"
+    >
+      {/* Pannable & oversized scene layer (center origin guarantees zero black bars on any edge) */}
       <div
-        className="absolute inset-0"
+        className="relative w-full h-full transition-transform duration-75 ease-out"
         style={{
-          background:
-            "radial-gradient(circle at 50% 45%, rgba(8, 6, 18, 0.12) 0%, rgba(8, 6, 18, 0.48) 100%)",
+          transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(1.14)`,
+          transformOrigin: "center center",
         }}
-      />
-      {stars.map((star, idx) => (
-        <span
-          key={idx}
-          className="absolute star-twinkle"
+      >
+        <Image
+          src="/galaxy-desk-v2.jpg"
+          alt=""
+          fill
+          priority
+          unoptimized
+          sizes="100vw"
+          className="object-cover"
           style={{
-            left: star.x,
-            top: star.y,
-            width: `${star.s}px`,
-            height: `${star.s}px`,
-            backgroundColor: star.c,
-            animationDelay: star.d,
+            imageRendering: "pixelated",
+            objectPosition: `50% ${bgPosY}%`,
           }}
         />
-      ))}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 45%, rgba(8, 6, 18, 0.08) 0%, rgba(8, 6, 18, 0.42) 100%)",
+          }}
+        />
+
+        {/* Twinkling pixel stars & shooting star in window sky */}
+        {stars.map((star, idx) => (
+          <span
+            key={idx}
+            className="absolute star-twinkle"
+            style={{
+              left: star.x,
+              top: star.y,
+              width: `${star.s}px`,
+              height: `${star.s}px`,
+              backgroundColor: star.c,
+              animationDelay: star.d,
+            }}
+          />
+        ))}
+        <span className="hidden md:block absolute left-[64%] top-[18%] w-3 h-[2px] bg-[#5EEAD4] shadow-[0_0_6px_#5EEAD4] shooting-star" />
+
+        {/* Subtle CRT monitor phosphor scan sweep & blinking pixel cursor */}
+        <div className="hidden md:block absolute left-[28.8%] bottom-[21.5%] w-[12.2%] h-[14%] overflow-hidden opacity-75 pointer-events-none">
+          <div className="w-full h-1/3 bg-gradient-to-b from-transparent via-[#5EEAD4]/20 to-transparent crt-scan-sweep" />
+          <span className="absolute left-[14%] top-[34%] w-[6px] h-[10px] bg-[#A7F3D0] crt-cursor-blink" />
+        </div>
+        {/* CRT power LED blink */}
+        <span className="hidden md:block absolute left-[41.8%] bottom-[17.6%] w-[3px] h-[3px] bg-[#5EEAD4] shadow-[0_0_5px_#5EEAD4] crt-cursor-blink pointer-events-none" />
+
+        {/* Soft organic mist shimmer aligned with the painted mug steam */}
+        <div
+          className="hidden md:block absolute left-[57.5%] bottom-[24%] w-[4.5%] h-[11%] rounded-full blur-[5px] steam-glow pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(233,213,255,0.4) 0%, rgba(94,234,212,0.15) 55%, transparent 80%)",
+          }}
+        />
+
+        {/* Subtle wind/breeze light shimmer on left & right pixel foliage */}
+        <div
+          className="hidden md:block absolute left-[1%] bottom-[2%] w-[19%] h-[46%] leaf-breeze pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(circle at 45% 45%, rgba(94,234,212,0.06) 0%, transparent 70%)",
+          }}
+        />
+        <div
+          className="hidden md:block absolute right-[1%] bottom-[2%] w-[21%] h-[44%] leaf-breeze pointer-events-none"
+          style={{
+            animationDelay: "1.6s",
+            background:
+              "radial-gradient(circle at 55% 45%, rgba(192,132,252,0.06) 0%, transparent 70%)",
+          }}
+        />
+      </div>
     </div>
   );
 }
