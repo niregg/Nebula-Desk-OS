@@ -1,0 +1,539 @@
+"use client";
+
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Clock,
+  Disc3,
+  FileText,
+  ListChecks,
+  Settings,
+  Sparkles,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import { GalaxyBackdrop } from "@/components/pixel/PixelArtScenes";
+import { RetroWindow } from "@/components/os/RetroWindow";
+import { PomodoroApp } from "@/components/apps/PomodoroApp";
+import { GalaxySynthApp } from "@/components/apps/GalaxySynthApp";
+import { QuestItemDTO, QuestLogApp } from "@/components/apps/QuestLogApp";
+import { StarNotesApp } from "@/components/apps/StarNotesApp";
+import { AuthUserDTO, SystemModal } from "@/components/apps/SystemModal";
+import { galaxyAudio } from "@/lib/galaxy-audio";
+
+type AppId = "pomodoro" | "synth" | "quests" | "notes" | "system";
+
+interface WindowState {
+  id: AppId;
+  title: string;
+  isOpen: boolean;
+  position: { x: number; y: number };
+  zIndex: number;
+  widthClass: string;
+}
+
+const INITIAL_WINDOWS: Record<AppId, WindowState> = {
+  pomodoro: {
+    id: "pomodoro",
+    title: "POMODORO.EXE",
+    isOpen: true,
+    position: { x: 112, y: 28 },
+    zIndex: 14,
+    widthClass: "md:w-[400px]",
+  },
+  synth: {
+    id: "synth",
+    title: "GALAXY_SYNTH.EXE",
+    isOpen: true,
+    position: { x: 540, y: 36 },
+    zIndex: 13,
+    widthClass: "md:w-[350px]",
+  },
+  quests: {
+    id: "quests",
+    title: "QUEST_LOG.EXE",
+    isOpen: true,
+    position: { x: 916, y: 28 },
+    zIndex: 12,
+    widthClass: "md:w-[420px]",
+  },
+  notes: {
+    id: "notes",
+    title: "STAR_NOTES.TXT",
+    isOpen: false,
+    position: { x: 590, y: 380 },
+    zIndex: 11,
+    widthClass: "md:w-[360px]",
+  },
+  system: {
+    id: "system",
+    title: "SYSTEM.EXE",
+    isOpen: false,
+    position: { x: 460, y: 150 },
+    zIndex: 15,
+    widthClass: "md:w-[360px]",
+  },
+};
+
+const DEFAULT_GUEST_QUESTS: QuestItemDTO[] = [
+  { id: "g-1", title: "Selesaikan 1 sesi Cosmic Focus (25m)", xpReward: 50, completed: false },
+  { id: "g-2", title: "Nyalakan RAIN SYNTH & rapikan workspace", xpReward: 25, completed: true },
+];
+
+const LS_QUESTS = "nebuladesk_quests_v1";
+const LS_NOTES = "nebuladesk_notes_v1";
+const LS_XP = "nebuladesk_xp_v1";
+
+export function NebulaDesktop() {
+  const [windows, setWindows] = useState<Record<AppId, WindowState>>(INITIAL_WINDOWS);
+  const [activeId, setActiveId] = useState<AppId>("pomodoro");
+  const topZRef = useRef(20);
+
+  const [crtEnabled, setCrtEnabled] = useState(true);
+  const [muted, setMuted] = useState(false);
+  const [clockText, setClockText] = useState("00:00");
+
+  // Data & Cloud/Guest State
+  const [user, setUser] = useState<AuthUserDTO | null>(null);
+  const [serverMode, setServerMode] = useState<"cloud" | "guest">("guest");
+  const [stardust, setStardust] = useState(125);
+  const [quests, setQuests] = useState<QuestItemDTO[]>([]);
+  const [questsLoading, setQuestsLoading] = useState(true);
+  const [questsError, setQuestsError] = useState<string | null>(null);
+  const [noteContent, setNoteContent] = useState("");
+  const [noteSaving, setNoteSaving] = useState(false);
+  const [noteSavedLabel, setNoteSavedLabel] = useState("Local ready");
+
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date();
+      setClockText(
+        now.toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        })
+      );
+    };
+    updateClock();
+    const t = window.setInterval(updateClock, 15000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  const loadLocalGuestData = useCallback(() => {
+    setQuestsLoading(true);
+    setQuestsError(null);
+    try {
+      const rawQ = window.localStorage.getItem(LS_QUESTS);
+      setQuests(rawQ ? (JSON.parse(rawQ) as QuestItemDTO[]) : DEFAULT_GUEST_QUESTS);
+      const rawN = window.localStorage.getItem(LS_NOTES);
+      setNoteContent(rawN ?? "Log Kosmik:\n- Fokus 25 menit, lalu minum air putih.\n");
+      const rawXp = window.localStorage.getItem(LS_XP);
+      if (rawXp) setStardust(Number(rawXp) || 125);
+      setNoteSavedLabel("Guest local");
+    } finally {
+      setQuestsLoading(false);
+    }
+  }, []);
+
+  const loadCloudUserData = useCallback(async () => {
+    setQuestsLoading(true);
+    setQuestsError(null);
+    try {
+      const [qRes, nRes] = await Promise.all([fetch("/api/quests"), fetch("/api/notes")]);
+      if (!qRes.ok) throw new Error("Gagal memuat quest dari cloud");
+      const qData = (await qRes.json()) as { quests: QuestItemDTO[] };
+      setQuests(qData.quests);
+
+      if (nRes.ok) {
+        const nData = (await nRes.json()) as { content: string };
+        setNoteContent(nData.content);
+        setNoteSavedLabel("Cloud synced");
+      }
+    } catch (err) {
+      setQuestsError(err instanceof Error ? err.message : "Gagal memuat data");
+    } finally {
+      setQuestsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function bootstrap() {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (!res.ok) throw new Error("Health check failed");
+        const data = (await res.json()) as {
+          user: AuthUserDTO | null;
+          mode: "cloud" | "guest";
+        };
+        if (cancelled) return;
+        setServerMode(data.mode);
+        if (data.user) {
+          setUser(data.user);
+          setStardust(data.user.stardust);
+          await loadCloudUserData();
+          return;
+        }
+      } catch {
+        // Fallback smoothly to local guest mode
+      }
+      if (!cancelled) loadLocalGuestData();
+    }
+    void bootstrap();
+    return () => {
+      cancelled = true;
+    };
+  }, [loadCloudUserData, loadLocalGuestData]);
+
+  const focusWindow = (id: AppId) => {
+    const next = topZRef.current + 1;
+    topZRef.current = next;
+    setWindows((w) => ({
+      ...w,
+      [id]: { ...w[id], isOpen: true, zIndex: next },
+    }));
+    setActiveId(id);
+  };
+
+  const closeWindow = (id: AppId) => {
+    galaxyAudio.playUiClick(360);
+    setWindows((w) => ({
+      ...w,
+      [id]: { ...w[id], isOpen: false },
+    }));
+  };
+
+  const moveWindow = (id: AppId, pos: { x: number; y: number }) => {
+    setWindows((w) => ({
+      ...w,
+      [id]: { ...w[id], position: pos },
+    }));
+  };
+
+  const handleToggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    galaxyAudio.setMuted(next);
+    if (!next) galaxyAudio.playUiClick(600);
+  };
+
+  const handleAddQuest = async (title: string) => {
+    if (user) {
+      const res = await fetch("/api/quests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, xpReward: 25 }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { quest: QuestItemDTO };
+        setQuests((prev) => [data.quest, ...prev]);
+      }
+      return;
+    }
+
+    const nextQuest: QuestItemDTO = {
+      id: `g-${Date.now()}`,
+      title,
+      xpReward: 25,
+      completed: false,
+    };
+    setQuests((prev) => {
+      const updated = [nextQuest, ...prev];
+      window.localStorage.setItem(LS_QUESTS, JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const handleToggleQuest = async (id: string, completed: boolean) => {
+    if (user) {
+      const res = await fetch(`/api/quests/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ completed }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { quest: QuestItemDTO; stardustDelta: number };
+        setQuests((prev) => prev.map((q) => (q.id === id ? data.quest : q)));
+        if (data.stardustDelta > 0) {
+          setStardust((xp) => xp + data.stardustDelta);
+        }
+      }
+      return;
+    }
+
+    setQuests((prev) => {
+      const target = prev.find((q) => q.id === id);
+      if (target && !target.completed && completed) {
+        setStardust((xp) => {
+          const nextXp = xp + target.xpReward;
+          window.localStorage.setItem(LS_XP, String(nextXp));
+          return nextXp;
+        });
+      }
+      const updated = prev.map((q) => (q.id === id ? { ...q, completed } : q));
+      window.localStorage.setItem(LS_QUESTS, JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const handleDeleteQuest = async (id: string) => {
+    if (user) {
+      const res = await fetch(`/api/quests/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        setQuests((prev) => prev.filter((q) => q.id !== id));
+      }
+      return;
+    }
+
+    setQuests((prev) => {
+      const updated = prev.filter((q) => q.id !== id);
+      window.localStorage.setItem(LS_QUESTS, JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const handleSessionComplete = useCallback(
+    async (mode: "focus" | "break", durationSecs: number) => {
+      if (user) {
+        const res = await fetch("/api/sessions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode, durationSecs }),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { stardust: number };
+          setStardust(data.stardust);
+        }
+        return;
+      }
+
+      const earned = mode === "focus" ? 50 : 5;
+      setStardust((xp) => {
+        const nextXp = xp + earned;
+        window.localStorage.setItem(LS_XP, String(nextXp));
+        return nextXp;
+      });
+    },
+    [user]
+  );
+
+  const handleSaveNote = async () => {
+    setNoteSaving(true);
+    try {
+      if (user) {
+        const res = await fetch("/api/notes", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: noteContent }),
+        });
+        if (res.ok) setNoteSavedLabel("Cloud saved");
+      } else {
+        window.localStorage.setItem(LS_NOTES, noteContent);
+        setNoteSavedLabel("Saved locally");
+      }
+    } finally {
+      setNoteSaving(false);
+    }
+  };
+
+  const handleAuthSuccess = (loggedUser: AuthUserDTO) => {
+    setUser(loggedUser);
+    setStardust(loggedUser.stardust);
+    void loadCloudUserData();
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setUser(null);
+    loadLocalGuestData();
+  };
+
+  const desktopIcons: Array<{
+    id: AppId;
+    label: string;
+    icon: React.ReactNode;
+  }> = [
+    { id: "pomodoro", label: "POMODORO", icon: <Clock className="w-5 h-5 text-[#5EEAD4]" /> },
+    { id: "synth", label: "SYNTH", icon: <Disc3 className="w-5 h-5 text-[#C084FC]" /> },
+    { id: "quests", label: "QUESTS", icon: <ListChecks className="w-5 h-5 text-[#FDE047]" /> },
+    { id: "notes", label: "NOTES", icon: <FileText className="w-5 h-5 text-[#38BDF8]" /> },
+    { id: "system", label: "SYSTEM", icon: <Settings className="w-5 h-5 text-[#F5F0FF]" /> },
+  ];
+
+  return (
+    <div className="relative min-h-screen flex flex-col justify-between pb-14">
+      <GalaxyBackdrop />
+      {crtEnabled && (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 crt-scanlines opacity-55" />
+      )}
+
+      {/* Main Desktop Area */}
+      <main className="relative z-10 flex-1 p-3 sm:p-5">
+        {/* Desktop Icon Rail */}
+        <nav
+          aria-label="Desktop Shortcuts"
+          className="flex md:flex-col flex-wrap gap-2.5 mb-4 md:mb-0 md:w-20"
+        >
+          {desktopIcons.map((item) => {
+            const open = windows[item.id].isOpen;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  galaxyAudio.playUiClick(560);
+                  focusWindow(item.id);
+                }}
+                className={`pixel-btn p-2 flex flex-col items-center justify-center gap-1.5 min-w-[72px] ${
+                  open && activeId === item.id ? "!bg-[#3B1D7A] ring-1 ring-[#5EEAD4]" : ""
+                }`}
+              >
+                {item.icon}
+                <span className="font-pixel text-[9px] tracking-tight text-[#F5F0FF]">
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Window Canvas (Stacked on mobile, free-draggable on md+) */}
+        <div className="flex flex-col gap-4 md:block">
+          <RetroWindow
+            {...windows.pomodoro}
+            isActive={activeId === "pomodoro"}
+            onFocus={() => focusWindow("pomodoro")}
+            onClose={() => closeWindow("pomodoro")}
+            onMinimize={() => closeWindow("pomodoro")}
+            onMove={(pos) => moveWindow("pomodoro", pos)}
+          >
+            <PomodoroApp stardust={stardust} onSessionComplete={handleSessionComplete} />
+          </RetroWindow>
+
+          <RetroWindow
+            {...windows.synth}
+            isActive={activeId === "synth"}
+            onFocus={() => focusWindow("synth")}
+            onClose={() => closeWindow("synth")}
+            onMinimize={() => closeWindow("synth")}
+            onMove={(pos) => moveWindow("synth", pos)}
+          >
+            <GalaxySynthApp />
+          </RetroWindow>
+
+          <RetroWindow
+            {...windows.quests}
+            isActive={activeId === "quests"}
+            onFocus={() => focusWindow("quests")}
+            onClose={() => closeWindow("quests")}
+            onMinimize={() => closeWindow("quests")}
+            onMove={(pos) => moveWindow("quests", pos)}
+          >
+            <QuestLogApp
+              quests={quests}
+              loading={questsLoading}
+              error={questsError}
+              onRetry={() => (user ? void loadCloudUserData() : loadLocalGuestData())}
+              onAddQuest={handleAddQuest}
+              onToggleQuest={handleToggleQuest}
+              onDeleteQuest={handleDeleteQuest}
+            />
+          </RetroWindow>
+
+          <RetroWindow
+            {...windows.notes}
+            isActive={activeId === "notes"}
+            onFocus={() => focusWindow("notes")}
+            onClose={() => closeWindow("notes")}
+            onMinimize={() => closeWindow("notes")}
+            onMove={(pos) => moveWindow("notes", pos)}
+          >
+            <StarNotesApp
+              content={noteContent}
+              saving={noteSaving}
+              savedLabel={noteSavedLabel}
+              onChange={(val) => {
+                setNoteContent(val);
+                setNoteSavedLabel("Unsaved");
+              }}
+              onSave={handleSaveNote}
+            />
+          </RetroWindow>
+
+          <RetroWindow
+            {...windows.system}
+            isActive={activeId === "system"}
+            onFocus={() => focusWindow("system")}
+            onClose={() => closeWindow("system")}
+            onMinimize={() => closeWindow("system")}
+            onMove={(pos) => moveWindow("system", pos)}
+          >
+            <SystemModal
+              user={user}
+              serverMode={serverMode}
+              crtEnabled={crtEnabled}
+              muted={muted}
+              onToggleCrt={() => setCrtEnabled((v) => !v)}
+              onToggleMute={handleToggleMute}
+              onAuthSuccess={handleAuthSuccess}
+              onLogout={handleLogout}
+            />
+          </RetroWindow>
+        </div>
+      </main>
+
+      {/* Retro OS Taskbar (inspired by Image 2 & Image 3) */}
+      <footer className="fixed bottom-0 inset-x-0 z-30 h-11 bg-[#141028] border-t-2 border-[#7C5CFF]/70 px-2.5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 overflow-x-auto">
+          <button
+            type="button"
+            onClick={() => {
+              galaxyAudio.playUiClick(620);
+              focusWindow("system");
+            }}
+            className="pixel-btn px-2.5 py-1 font-pixel text-[10px] text-[#5EEAD4] shrink-0"
+          >
+            NEBULA_OS
+          </button>
+
+          {(Object.values(windows) as WindowState[]).map((win) =>
+            win.isOpen ? (
+              <button
+                key={win.id}
+                type="button"
+                onClick={() => focusWindow(win.id)}
+                className={`pixel-btn px-2.5 py-1 font-pixel text-[10px] shrink-0 hidden sm:inline-flex ${
+                  activeId === win.id
+                    ? "!bg-[#3B1D7A] text-[#F5F0FF] ring-1 ring-[#A855F7]"
+                    : "text-[#C4B5FD]"
+                }`}
+              >
+                {win.title}
+              </button>
+            ) : null
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="pixel-bevel-inset px-2 py-0.5 font-mono text-[11px] text-[#FDE047] flex items-center gap-1 tabular-nums">
+            <Sparkles className="w-3 h-3" />
+            <span>{stardust}</span>
+          </span>
+
+          <button
+            type="button"
+            onClick={handleToggleMute}
+            aria-label={muted ? "Unmute audio" : "Mute audio"}
+            className="pixel-btn p-1.5 text-[#C4B5FD]"
+          >
+            {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+          </button>
+
+          <span className="pixel-bevel-inset px-2.5 py-0.5 font-mono text-xs text-[#5EEAD4] tabular-nums">
+            {clockText}
+          </span>
+        </div>
+      </footer>
+    </div>
+  );
+}

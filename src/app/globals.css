@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-pixel: var(--font-pixel);
+  --font-mono: var(--font-mono);
+  --font-sans: var(--font-sans);
+}
+
+:root {
+  --void-bg: #080612;
+  --nebula-surface: #141028;
+  --nebula-elevated: #1e173d;
+  --bevel-light: #7c5cff;
+  --bevel-dark: #04020a;
+  --cosmic-purple: #a855f7;
+  --starlight: #c084fc;
+  --crt-mint: #5eead4;
+  --crt-cyan: #38bdf8;
+  --ink-primary: #f5f0ff;
+  --ink-muted: #c4b5fd;
+}
+
+.font-pixel {
+  font-family: var(--font-pixel), monospace;
+}
+
+.pixel-bevel {
+  background-color: var(--nebula-surface);
+  border-top: 2px solid rgba(139, 92, 246, 0.72);
+  border-left: 2px solid rgba(139, 92, 246, 0.72);
+  border-right: 2px solid #04020a;
+  border-bottom: 2px solid #04020a;
+  box-shadow: 4px 4px 0px rgba(4, 2, 10, 0.92), 0 0 28px rgba(139, 92, 246, 0.14);
+}
+
+.pixel-bevel-inset {
+  background-color: #0b0817;
+  border-top: 2px solid #04020a;
+  border-left: 2px solid #04020a;
+  border-right: 2px solid rgba(139, 92, 246, 0.45);
+  border-bottom: 2px solid rgba(139, 92, 246, 0.45);
+}
+
+.pixel-btn {
+  background-color: #241b4b;
+  border-top: 2px solid rgba(168, 85, 247, 0.8);
+  border-left: 2px solid rgba(168, 85, 247, 0.8);
+  border-right: 2px solid #04020a;
+  border-bottom: 2px solid #04020a;
+  transition: transform 90ms cubic-bezier(0.22, 1, 0.36, 1), background-color 120ms ease;
+}
+
+.pixel-btn:hover:not(:disabled) {
+  background-color: #312466;
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translate(1px, 1px) scale(0.97);
+  border-top: 2px solid #04020a;
+  border-left: 2px solid #04020a;
+  border-right: 2px solid rgba(168, 85, 247, 0.7);
+  border-bottom: 2px solid rgba(168, 85, 247, 0.7);
+}
+
+.crt-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0) 2px,
+    rgba(0, 0, 0, 0.22) 3px,
+    rgba(0, 0, 0, 0.22) 4px
+  );
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+.star-twinkle {
+  animation: twinkle 3.6s ease-in-out infinite;
+}

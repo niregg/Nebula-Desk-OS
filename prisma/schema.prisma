@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  username     String
+  passwordHash String
+  stardust     Int            @default(0)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  quests       QuestItem[]
+  sessions     FocusSession[]
+  notes        StarNote[]
+}
+
+model QuestItem {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  xpReward  Int      @default(25)
+  completed Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model FocusSession {
+  id           String   @id @default(cuid())
+  userId       String
+  mode         String   // "focus" | "break"
+  durationSecs Int
+  earnedXp     Int      @default(0)
+  completedAt  DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, completedAt])
+}
+
+model StarNote {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  content   String   @default("")
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
