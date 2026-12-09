@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 
-export function GalaxyBackdrop() {
+export function GalaxyBackdrop({ bgPosY = 100 }: { bgPosY?: number }) {
   const stars = [
     { x: "8%", y: "14%", s: 3, d: "0s", c: "#F5F0FF" },
     { x: "18%", y: "42%", s: 2, d: "0.7s", c: "#C084FC" },
@@ -20,15 +20,18 @@ export function GalaxyBackdrop() {
   ];
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0 bg-[#080612]">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 bottom-11 overflow-hidden z-0 bg-[#080612]">
       <Image
         src="/galaxy-desk-bg.jpg"
         alt=""
         fill
         priority
         sizes="100vw"
-        className="object-cover object-center"
-        style={{ imageRendering: "pixelated" }}
+        className="object-cover"
+        style={{
+          imageRendering: "pixelated",
+          objectPosition: `50% ${bgPosY}%`,
+        }}
       />
       <div
         className="absolute inset-0"

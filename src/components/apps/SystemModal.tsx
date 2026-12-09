@@ -19,6 +19,8 @@ interface SystemModalProps {
   crtEnabled: boolean;
   muted: boolean;
   themePreset: ThemePreset;
+  bgPosY: number;
+  onChangeBgPosY: (y: number) => void;
   onChangeTheme: (theme: ThemePreset) => void;
   onToggleCrt: () => void;
   onToggleMute: () => void;
@@ -32,6 +34,8 @@ export function SystemModal({
   crtEnabled,
   muted,
   themePreset,
+  bgPosY,
+  onChangeBgPosY,
   onChangeTheme,
   onToggleCrt,
   onToggleMute,
@@ -114,8 +118,8 @@ export function SystemModal({
         </button>
       </div>
 
-      {/* Theme Presets */}
-      <div className="pixel-bevel-inset p-2 space-y-1.5">
+      {/* Theme Presets & Wallpaper Framing */}
+      <div className="pixel-bevel-inset p-2 space-y-2">
         <div className="font-pixel text-[9px] text-[#C084FC]">THEME PALETTE</div>
         <div className="grid grid-cols-3 gap-1.5">
           {(
@@ -140,6 +144,20 @@ export function SystemModal({
             </button>
           ))}
         </div>
+
+        <label className="flex items-center justify-between gap-2 pt-1 text-[10px] font-mono text-[#C4B5FD]">
+          <span className="font-pixel text-[9px] text-[#C084FC] shrink-0">BG Y-POS</span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={bgPosY}
+            onChange={(e) => onChangeBgPosY(Number(e.target.value))}
+            aria-label="Wallpaper vertical position"
+            className="pixel-slider flex-1 cursor-pointer"
+          />
+          <span className="tabular-nums w-8 text-right">{bgPosY}%</span>
+        </label>
       </div>
 
       {/* Cloud Sync / Auth */}

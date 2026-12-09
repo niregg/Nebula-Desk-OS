@@ -107,6 +107,7 @@ export function NebulaDesktop() {
   const [muted, setMuted] = useState(false);
   const [zenMode, setZenMode] = useState(false);
   const [themePreset, setThemePreset] = useState<ThemePreset>("galaxy");
+  const [bgPosY, setBgPosY] = useState(100);
   const [rpgToast, setRpgToast] = useState<string | null>(null);
   const [startMenuOpen, setStartMenuOpen] = useState(false);
   const [clockText, setClockText] = useState("00:00");
@@ -417,7 +418,7 @@ export function NebulaDesktop() {
   return (
     <div className={`pixel-cursor relative min-h-screen md:h-screen md:overflow-hidden flex flex-col justify-between pb-14 ${themeFilterClass}`}>
       <BiosBootOverlay />
-      <GalaxyBackdrop />
+      <GalaxyBackdrop bgPosY={bgPosY} />
       {crtEnabled && (
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 crt-scanlines opacity-55" />
       )}
@@ -558,6 +559,8 @@ export function NebulaDesktop() {
               crtEnabled={crtEnabled}
               muted={muted}
               themePreset={themePreset}
+              bgPosY={bgPosY}
+              onChangeBgPosY={setBgPosY}
               onChangeTheme={setThemePreset}
               onToggleCrt={() => setCrtEnabled((v) => !v)}
               onToggleMute={handleToggleMute}
