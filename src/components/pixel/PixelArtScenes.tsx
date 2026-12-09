@@ -9,13 +9,15 @@ export function GalaxyBackdrop({
   bgPosY?: number;
 }) {
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [mobileBgX, setMobileBgX] = useState(50);
   const dragRef = useRef<{
     dragging: boolean;
     startX: number;
     startY: number;
     origX: number;
     origY: number;
-  }>({ dragging: false, startX: 0, startY: 0, origX: 0, origY: 0 });
+    origBgX: number;
+  }>({ dragging: false, startX: 0, startY: 0, origX: 0, origY: 0, origBgX: 50 });
 
   const stars = [
     { x: "38%", y: "18%", s: 3, d: "0s", c: "#F5F0FF" },
@@ -38,12 +40,18 @@ export function GalaxyBackdrop({
           startY: e.clientY,
           origX: pan.x,
           origY: pan.y,
+          origBgX: mobileBgX,
         };
       }}
       onPointerMove={(e) => {
         if (!dragRef.current.dragging) return;
         const dx = e.clientX - dragRef.current.startX;
         const dy = e.clientY - dragRef.current.startY;
+        if (window.innerWidth < 768) {
+          // Mobile: pan horizontally across the 16:9 room only; vertical stays fixed
+          setMobileBgX(Math.max(0, Math.min(100, dragRef.current.origBgX - dx * 0.35)));
+          return;
+        }
         setPan({
           x: Math.max(-56, Math.min(56, dragRef.current.origX + dx)),
           y: Math.max(-32, Math.min(32, dragRef.current.origY + dy)),
@@ -55,6 +63,7 @@ export function GalaxyBackdrop({
       onPointerCancel={() => {
         dragRef.current.dragging = false;
       }}
+      style={{ touchAction: "pan-y" }}
       className="fixed inset-x-0 top-0 bottom-11 overflow-hidden z-0 bg-[#080612] md:cursor-grab md:active:cursor-grabbing"
     >
       {/* Pannable & oversized scene layer (center origin guarantees zero black bars on any edge) */}
@@ -75,7 +84,7 @@ export function GalaxyBackdrop({
           className="object-cover"
           style={{
             imageRendering: "pixelated",
-            objectPosition: `50% ${bgPosY}%`,
+            objectPosition: `${mobileBgX}% ${bgPosY}%`,
           }}
         />
         <div
