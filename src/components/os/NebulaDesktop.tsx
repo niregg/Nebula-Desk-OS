@@ -2,19 +2,21 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Clock,
-  Disc3,
   Eye,
   EyeOff,
-  FileText,
-  ListChecks,
-  Palette,
-  Settings,
   Sparkles,
   Volume2,
   VolumeX,
 } from "lucide-react";
 import { GalaxyBackdrop } from "@/components/pixel/PixelArtScenes";
+import {
+  PixelClockIcon,
+  PixelNotesIcon,
+  PixelPaintIcon,
+  PixelQuestIcon,
+  PixelSynthIcon,
+  PixelSystemIcon,
+} from "@/components/pixel/PixelIcons";
 import { RetroWindow } from "@/components/os/RetroWindow";
 import { BiosBootOverlay } from "@/components/os/BiosBootOverlay";
 import { PomodoroApp } from "@/components/apps/PomodoroApp";
@@ -397,12 +399,12 @@ export function NebulaDesktop() {
     label: string;
     icon: React.ReactNode;
   }> = [
-    { id: "pomodoro", label: "POMODORO", icon: <Clock className="w-5 h-5 text-[#5EEAD4]" /> },
-    { id: "synth", label: "SYNTH", icon: <Disc3 className="w-5 h-5 text-[#C084FC]" /> },
-    { id: "quests", label: "QUESTS", icon: <ListChecks className="w-5 h-5 text-[#FDE047]" /> },
-    { id: "notes", label: "NOTES", icon: <FileText className="w-5 h-5 text-[#38BDF8]" /> },
-    { id: "paint", label: "PAINT", icon: <Palette className="w-5 h-5 text-[#F472B6]" /> },
-    { id: "system", label: "SYSTEM", icon: <Settings className="w-5 h-5 text-[#F5F0FF]" /> },
+    { id: "pomodoro", label: "POMODORO", icon: <PixelClockIcon /> },
+    { id: "synth", label: "SYNTH", icon: <PixelSynthIcon /> },
+    { id: "quests", label: "QUESTS", icon: <PixelQuestIcon /> },
+    { id: "notes", label: "NOTES", icon: <PixelNotesIcon /> },
+    { id: "paint", label: "PAINT", icon: <PixelPaintIcon /> },
+    { id: "system", label: "SYSTEM", icon: <PixelSystemIcon /> },
   ];
 
   const themeFilterClass =
@@ -430,10 +432,10 @@ export function NebulaDesktop() {
 
       {/* Main Desktop Area */}
       <main className="relative z-10 flex-1 p-3 sm:p-5">
-        {/* Desktop Icon Rail */}
+        {/* Desktop Icon Rail (3x2 grid on mobile, vertical rail on desktop) */}
         <nav
           aria-label="Desktop Shortcuts"
-          className="flex md:flex-col flex-wrap gap-3 mb-4 md:mb-0 md:w-20"
+          className="grid grid-cols-3 md:flex md:flex-col gap-2.5 mb-4 md:mb-0 md:w-20"
         >
           {desktopIcons.map((item) => {
             const open = windows[item.id].isOpen;
@@ -445,10 +447,10 @@ export function NebulaDesktop() {
                   galaxyAudio.playUiClick(560);
                   focusWindow(item.id);
                 }}
-                className={`group p-2 flex flex-col items-center justify-center gap-1.5 min-w-[72px] rounded-none transition-colors ${
+                className={`group p-2 flex flex-col items-center justify-center gap-1.5 w-full md:min-w-[72px] rounded-none transition-colors ${
                   open && activeId === item.id
-                    ? "bg-[#6D28D9]/35 border border-[#C084FC]/70"
-                    : "border border-transparent hover:bg-[#3B1D7A]/30 hover:border-[#7C5CFF]/40"
+                    ? "bg-[#6D28D9]/45 border border-[#C084FC]/70"
+                    : "bg-[#141028]/60 md:bg-transparent border border-[#6D4AFF]/30 md:border-transparent hover:bg-[#3B1D7A]/35 hover:border-[#7C5CFF]/40"
                 }`}
               >
                 <span className="pixel-bevel p-2 bg-[#1A1336]/90 group-hover:scale-105 transition-transform">
