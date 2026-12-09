@@ -119,7 +119,7 @@ export function RetroWindow({
         </div>
       </header>
 
-      <div className="p-3 bg-[#141028] text-[#F5F0FF]">{children}</div>
+      <div className="p-3 bg-[#141028]/92 backdrop-blur-[2px] text-[#F5F0FF]">{children}</div>
     </section>
   );
 }

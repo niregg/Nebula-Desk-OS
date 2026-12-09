@@ -362,7 +362,7 @@ export function NebulaDesktop() {
   ];
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-between pb-14">
+    <div className="relative min-h-screen md:h-screen md:overflow-hidden flex flex-col justify-between pb-14">
       <GalaxyBackdrop />
       {crtEnabled && (
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 crt-scanlines opacity-55" />
