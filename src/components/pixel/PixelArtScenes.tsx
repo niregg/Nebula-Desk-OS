@@ -75,7 +75,7 @@ export function GalaxyBackdrop({
         }}
       >
         <Image
-          src="/galaxy-desk-v2.jpg"
+          src="/galaxy-desk-anim.webp"
           alt=""
           fill
           priority
@@ -95,7 +95,7 @@ export function GalaxyBackdrop({
           }}
         />
 
-        {/* Twinkling pixel stars & shooting star in window sky */}
+        {/* Twinkling pixel stars overlay in window sky */}
         {stars.map((star, idx) => (
           <span
             key={idx}
@@ -110,41 +110,6 @@ export function GalaxyBackdrop({
             }}
           />
         ))}
-        <span className="hidden md:block absolute left-[64%] top-[18%] w-3 h-[2px] bg-[#5EEAD4] shadow-[0_0_6px_#5EEAD4] shooting-star" />
-
-        {/* Subtle CRT monitor phosphor scan sweep & blinking pixel cursor */}
-        <div className="hidden md:block absolute left-[28.8%] bottom-[21.5%] w-[12.2%] h-[14%] overflow-hidden opacity-75 pointer-events-none">
-          <div className="w-full h-1/3 bg-gradient-to-b from-transparent via-[#5EEAD4]/20 to-transparent crt-scan-sweep" />
-          <span className="absolute left-[14%] top-[34%] w-[6px] h-[10px] bg-[#A7F3D0] crt-cursor-blink" />
-        </div>
-        {/* CRT power LED blink */}
-        <span className="hidden md:block absolute left-[41.8%] bottom-[17.6%] w-[3px] h-[3px] bg-[#5EEAD4] shadow-[0_0_5px_#5EEAD4] crt-cursor-blink pointer-events-none" />
-
-        {/* Soft organic mist shimmer aligned with the painted mug steam */}
-        <div
-          className="hidden md:block absolute left-[57.5%] bottom-[24%] w-[4.5%] h-[11%] rounded-full blur-[5px] steam-glow pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(233,213,255,0.4) 0%, rgba(94,234,212,0.15) 55%, transparent 80%)",
-          }}
-        />
-
-        {/* Subtle wind/breeze light shimmer on left & right pixel foliage */}
-        <div
-          className="hidden md:block absolute left-[1%] bottom-[2%] w-[19%] h-[46%] leaf-breeze pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(circle at 45% 45%, rgba(94,234,212,0.06) 0%, transparent 70%)",
-          }}
-        />
-        <div
-          className="hidden md:block absolute right-[1%] bottom-[2%] w-[21%] h-[44%] leaf-breeze pointer-events-none"
-          style={{
-            animationDelay: "1.6s",
-            background:
-              "radial-gradient(circle at 55% 45%, rgba(192,132,252,0.06) 0%, transparent 70%)",
-          }}
-        />
       </div>
     </div>
   );
