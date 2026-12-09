@@ -9,6 +9,7 @@ export function GalaxySynthApp() {
   const [trackIndex, setTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(45);
+  const [bands, setBands] = useState<number[]>([18, 18, 18, 18, 18]);
 
   const track = SYNTH_TRACKS[trackIndex];
 
@@ -17,6 +18,20 @@ export function GalaxySynthApp() {
       galaxyAudio.stop();
     };
   }, []);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    let rafId = 0;
+    const tick = () => {
+      setBands(galaxyAudio.getVisualizerBands(5));
+      rafId = window.requestAnimationFrame(tick);
+    };
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      setBands([18, 18, 18, 18, 18]);
+    };
+  }, [isPlaying]);
 
   const handleTogglePlay = () => {
     galaxyAudio.playUiClick(580);
@@ -61,11 +76,11 @@ export function GalaxySynthApp() {
           </div>
         </div>
         <div className="flex items-end gap-0.5 h-5 shrink-0" aria-hidden="true">
-          {[40, 85, 60, 95, 50].map((h, i) => (
+          {bands.map((h, i) => (
             <span
               key={i}
-              className="w-1 bg-[#A855F7] transition-all duration-200"
-              style={{ height: isPlaying ? `${h}%` : "20%" }}
+              className="w-1 bg-[#A855F7] transition-[height] duration-75"
+              style={{ height: `${h}%` }}
             />
           ))}
         </div>

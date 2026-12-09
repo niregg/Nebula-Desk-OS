@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 
 export function GalaxyBackdrop() {
   const stars = [
@@ -20,10 +21,13 @@ export function GalaxyBackdrop() {
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0 bg-[#080612]">
-      <img
+      <Image
         src="/galaxy-desk-bg.jpg"
         alt=""
-        className="w-full h-full object-cover object-center"
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-center"
         style={{ imageRendering: "pixelated" }}
       />
       <div

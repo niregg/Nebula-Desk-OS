@@ -9,6 +9,8 @@ type TimerMode = "focus" | "break";
 
 interface PomodoroAppProps {
   stardust: number;
+  sessionsToday: number;
+  focusMinutesToday: number;
   onSessionComplete: (mode: TimerMode, durationSecs: number) => void;
 }
 
@@ -25,7 +27,12 @@ export function formatClock(totalSecs: number): string {
   return [hrs, mins, secs].map((v) => String(v).padStart(2, "0")).join(":");
 }
 
-export function PomodoroApp({ stardust, onSessionComplete }: PomodoroAppProps) {
+export function PomodoroApp({
+  stardust,
+  sessionsToday,
+  focusMinutesToday,
+  onSessionComplete,
+}: PomodoroAppProps) {
   const [presetIdx, setPresetIdx] = useState(0);
   const [remaining, setRemaining] = useState(PRESETS[0].secs);
   const [running, setRunning] = useState(false);
@@ -34,6 +41,13 @@ export function PomodoroApp({ stardust, onSessionComplete }: PomodoroAppProps) {
   const progressPct = Math.round(
     ((activePreset.secs - remaining) / activePreset.secs) * 100
   );
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.title = running
+      ? `[${formatClock(remaining)}] NebulaDesk OS`
+      : "NebulaDesk OS — Cozy Retro Galaxy Focus Workspace";
+  }, [running, remaining]);
 
   useEffect(() => {
     if (!running) return;
@@ -143,6 +157,11 @@ export function PomodoroApp({ stardust, onSessionComplete }: PomodoroAppProps) {
       </div>
 
       <SpaceCatCompanion mode={activePreset.mode} message={companionMsg} />
+
+      <div className="flex items-center justify-between text-[11px] font-mono text-[#A79BC9] px-0.5 tabular-nums">
+        <span>Sessions today: {sessionsToday}</span>
+        <span>Focus time: {focusMinutesToday}m</span>
+      </div>
     </div>
   );
 }

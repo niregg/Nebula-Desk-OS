@@ -4,6 +4,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Clock,
   Disc3,
+  Eye,
+  EyeOff,
   FileText,
   ListChecks,
   Settings,
@@ -90,6 +92,7 @@ export function NebulaDesktop() {
 
   const [crtEnabled, setCrtEnabled] = useState(true);
   const [muted, setMuted] = useState(false);
+  const [zenMode, setZenMode] = useState(false);
   const [startMenuOpen, setStartMenuOpen] = useState(false);
   const [clockText, setClockText] = useState("00:00");
 
@@ -97,6 +100,8 @@ export function NebulaDesktop() {
   const [user, setUser] = useState<AuthUserDTO | null>(null);
   const [serverMode, setServerMode] = useState<"cloud" | "guest">("guest");
   const [stardust, setStardust] = useState(125);
+  const [sessionsToday, setSessionsToday] = useState(0);
+  const [focusMinutesToday, setFocusMinutesToday] = useState(0);
   const [quests, setQuests] = useState<QuestItemDTO[]>([]);
   const [questsLoading, setQuestsLoading] = useState(true);
   const [questsError, setQuestsError] = useState<string | null>(null);
@@ -187,6 +192,7 @@ export function NebulaDesktop() {
   }, [loadCloudUserData, loadLocalGuestData]);
 
   const focusWindow = (id: AppId) => {
+    setZenMode(false);
     const next = topZRef.current + 1;
     topZRef.current = next;
     setWindows((w) => ({
@@ -295,6 +301,11 @@ export function NebulaDesktop() {
 
   const handleSessionComplete = useCallback(
     async (mode: "focus" | "break", durationSecs: number) => {
+      if (mode === "focus") {
+        setSessionsToday((c) => c + 1);
+        setFocusMinutesToday((m) => m + Math.round(durationSecs / 60));
+      }
+
       if (user) {
         const res = await fetch("/api/sessions", {
           method: "POST",
@@ -403,7 +414,8 @@ export function NebulaDesktop() {
         </nav>
 
         {/* Window Canvas (Stacked on mobile, free-draggable on md+) */}
-        <div className="flex flex-col gap-4 md:block">
+        {!zenMode && (
+          <div className="flex flex-col gap-4 md:block">
           <RetroWindow
             {...windows.pomodoro}
             isActive={activeId === "pomodoro"}
@@ -412,7 +424,12 @@ export function NebulaDesktop() {
             onMinimize={() => closeWindow("pomodoro")}
             onMove={(pos) => moveWindow("pomodoro", pos)}
           >
-            <PomodoroApp stardust={stardust} onSessionComplete={handleSessionComplete} />
+            <PomodoroApp
+              stardust={stardust}
+              sessionsToday={sessionsToday}
+              focusMinutesToday={focusMinutesToday}
+              onSessionComplete={handleSessionComplete}
+            />
           </RetroWindow>
 
           <RetroWindow
@@ -484,7 +501,8 @@ export function NebulaDesktop() {
               onLogout={handleLogout}
             />
           </RetroWindow>
-        </div>
+          </div>
+        )}
       </main>
 
       {/* RPG Start Menu Popup (inspired by Image 3) */}
@@ -561,6 +579,19 @@ export function NebulaDesktop() {
             <Sparkles className="w-3 h-3" />
             <span>{stardust}</span>
           </span>
+
+          <button
+            type="button"
+            onClick={() => {
+              galaxyAudio.playUiClick(500);
+              setZenMode((z) => !z);
+            }}
+            aria-label={zenMode ? "Exit Zen Mode" : "Enter Zen Mode"}
+            title={zenMode ? "Tampilkan Window" : "Zen Mode (Lihat Room)"}
+            className={`pixel-btn p-1.5 ${zenMode ? "!bg-[#6D28D9] text-[#5EEAD4]" : "text-[#C4B5FD]"}`}
+          >
+            {zenMode ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+          </button>
 
           <button
             type="button"

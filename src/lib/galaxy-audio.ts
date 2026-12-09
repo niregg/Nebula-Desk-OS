@@ -16,6 +16,8 @@ export const SYNTH_TRACKS: SynthTrack[] = [
 class GalaxyAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
+  private analyser: AnalyserNode | null = null;
+  private freqBuffer: Uint8Array<ArrayBuffer> | null = null;
   private stopCurrentNodes: (() => void) | null = null;
   private stepTimer: number | null = null;
   private playing = false;
@@ -30,12 +32,29 @@ class GalaxyAudioEngine {
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = this.muted ? 0 : this.volume;
-      this.masterGain.connect(this.ctx.destination);
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 32;
+      this.freqBuffer = new Uint8Array(new ArrayBuffer(this.analyser.frequencyBinCount));
+      this.masterGain.connect(this.analyser);
+      this.analyser.connect(this.ctx.destination);
     }
     if (this.ctx.state === "suspended") {
       void this.ctx.resume();
     }
     return this.ctx;
+  }
+
+  public getVisualizerBands(count = 5): number[] {
+    if (!this.playing || !this.analyser || !this.freqBuffer) {
+      return Array.from({ length: count }, () => 18);
+    }
+    this.analyser.getByteFrequencyData(this.freqBuffer);
+    const bands: number[] = [];
+    for (let i = 0; i < count; i += 1) {
+      const raw = this.freqBuffer[i] ?? 0;
+      bands.push(Math.max(18, Math.min(100, Math.round((raw / 255) * 100))));
+    }
+    return bands;
   }
 
   public setVolume(value: number) {
