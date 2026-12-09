@@ -113,13 +113,13 @@ export function GalaxyRainScene({ isPlaying }: { isPlaying: boolean }) {
 
       {/* Animated rain drops when playing */}
       {isPlaying && (
-        <g fill="#5EEAD4" opacity="0.8">
-          <rect x="14" y="20" width="1" height="5" />
-          <rect x="36" y="16" width="1" height="5" />
-          <rect x="62" y="24" width="1" height="5" />
-          <rect x="88" y="18" width="1" height="5" />
-          <rect x="108" y="26" width="1" height="5" />
-          <rect x="144" y="20" width="1" height="5" />
+        <g fill="#5EEAD4" opacity="0.85">
+          <rect className="pixel-rain-drop" style={{ animationDelay: "0s" }} x="14" y="16" width="1" height="5" />
+          <rect className="pixel-rain-drop" style={{ animationDelay: "0.25s" }} x="36" y="12" width="1" height="5" />
+          <rect className="pixel-rain-drop" style={{ animationDelay: "0.5s" }} x="62" y="18" width="1" height="5" />
+          <rect className="pixel-rain-drop" style={{ animationDelay: "0.15s" }} x="88" y="14" width="1" height="5" />
+          <rect className="pixel-rain-drop" style={{ animationDelay: "0.4s" }} x="108" y="20" width="1" height="5" />
+          <rect className="pixel-rain-drop" style={{ animationDelay: "0.65s" }} x="144" y="15" width="1" height="5" />
         </g>
       )}
     </svg>
@@ -156,8 +156,10 @@ export function SpaceCatCompanion({
         {/* Head */}
         <rect x="13" y="15" width="22" height="14" fill="#F5F0FF" />
         {/* Eyes */}
-        <rect x="17" y="21" width="4" height="2" fill={mode === "break" ? "#5EEAD4" : "#1E173D"} />
-        <rect x="27" y="21" width="4" height="2" fill={mode === "break" ? "#5EEAD4" : "#1E173D"} />
+        <g className="cat-blink">
+          <rect x="17" y="21" width="4" height="2" fill={mode === "break" ? "#5EEAD4" : "#1E173D"} />
+          <rect x="27" y="21" width="4" height="2" fill={mode === "break" ? "#5EEAD4" : "#1E173D"} />
+        </g>
         {/* Nose */}
         <rect x="23" y="24" width="2" height="2" fill="#F472B6" />
 

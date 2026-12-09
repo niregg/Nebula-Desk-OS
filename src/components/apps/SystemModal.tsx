@@ -11,11 +11,15 @@ export interface AuthUserDTO {
   stardust: number;
 }
 
+export type ThemePreset = "galaxy" | "synthwave" | "emerald";
+
 interface SystemModalProps {
   user: AuthUserDTO | null;
   serverMode: "cloud" | "guest";
   crtEnabled: boolean;
   muted: boolean;
+  themePreset: ThemePreset;
+  onChangeTheme: (theme: ThemePreset) => void;
   onToggleCrt: () => void;
   onToggleMute: () => void;
   onAuthSuccess: (user: AuthUserDTO) => void;
@@ -27,6 +31,8 @@ export function SystemModal({
   serverMode,
   crtEnabled,
   muted,
+  themePreset,
+  onChangeTheme,
   onToggleCrt,
   onToggleMute,
   onAuthSuccess,
@@ -106,6 +112,34 @@ export function SystemModal({
             {!muted ? "ON" : "MUTE"}
           </span>
         </button>
+      </div>
+
+      {/* Theme Presets */}
+      <div className="pixel-bevel-inset p-2 space-y-1.5">
+        <div className="font-pixel text-[9px] text-[#C084FC]">THEME PALETTE</div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {(
+            [
+              { id: "galaxy", label: "GALAXY" },
+              { id: "synthwave", label: "SYNTH" },
+              { id: "emerald", label: "CRT" },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => {
+                galaxyAudio.playUiClick(580);
+                onChangeTheme(t.id);
+              }}
+              className={`pixel-btn py-1 font-pixel text-[9px] ${
+                themePreset === t.id ? "!bg-[#6D28D9] text-[#5EEAD4]" : "text-[#C4B5FD]"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Cloud Sync / Auth */}

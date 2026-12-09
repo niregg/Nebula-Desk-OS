@@ -8,6 +8,7 @@ import {
   EyeOff,
   FileText,
   ListChecks,
+  Palette,
   Settings,
   Sparkles,
   Volume2,
@@ -15,14 +16,16 @@ import {
 } from "lucide-react";
 import { GalaxyBackdrop } from "@/components/pixel/PixelArtScenes";
 import { RetroWindow } from "@/components/os/RetroWindow";
+import { BiosBootOverlay } from "@/components/os/BiosBootOverlay";
 import { PomodoroApp } from "@/components/apps/PomodoroApp";
 import { GalaxySynthApp } from "@/components/apps/GalaxySynthApp";
 import { QuestItemDTO, QuestLogApp } from "@/components/apps/QuestLogApp";
 import { StarNotesApp } from "@/components/apps/StarNotesApp";
-import { AuthUserDTO, SystemModal } from "@/components/apps/SystemModal";
+import { CosmicPaintApp } from "@/components/apps/CosmicPaintApp";
+import { AuthUserDTO, SystemModal, ThemePreset } from "@/components/apps/SystemModal";
 import { galaxyAudio } from "@/lib/galaxy-audio";
 
-type AppId = "pomodoro" | "synth" | "quests" | "notes" | "system";
+type AppId = "pomodoro" | "synth" | "quests" | "notes" | "paint" | "system";
 
 interface WindowState {
   id: AppId;
@@ -66,6 +69,14 @@ const INITIAL_WINDOWS: Record<AppId, WindowState> = {
     zIndex: 11,
     widthClass: "md:w-[460px]",
   },
+  paint: {
+    id: "paint",
+    title: "COSMIC_PAINT.EXE",
+    isOpen: false,
+    position: { x: 520, y: 120 },
+    zIndex: 16,
+    widthClass: "md:w-[360px]",
+  },
   system: {
     id: "system",
     title: "SYSTEM.EXE",
@@ -93,8 +104,17 @@ export function NebulaDesktop() {
   const [crtEnabled, setCrtEnabled] = useState(true);
   const [muted, setMuted] = useState(false);
   const [zenMode, setZenMode] = useState(false);
+  const [themePreset, setThemePreset] = useState<ThemePreset>("galaxy");
+  const [rpgToast, setRpgToast] = useState<string | null>(null);
   const [startMenuOpen, setStartMenuOpen] = useState(false);
   const [clockText, setClockText] = useState("00:00");
+
+  const showRpgToast = useCallback((msg: string) => {
+    setRpgToast(msg);
+    window.setTimeout(() => {
+      setRpgToast((cur) => (cur === msg ? null : cur));
+    }, 3200);
+  }, []);
 
   // Data & Cloud/Guest State
   const [user, setUser] = useState<AuthUserDTO | null>(null);
@@ -263,6 +283,7 @@ export function NebulaDesktop() {
         setQuests((prev) => prev.map((q) => (q.id === id ? data.quest : q)));
         if (data.stardustDelta > 0) {
           setStardust((xp) => xp + data.stardustDelta);
+          showRpgToast(`QUEST CLEAR! +${data.stardustDelta} STARDUST XP`);
         }
       }
       return;
@@ -276,6 +297,7 @@ export function NebulaDesktop() {
           window.localStorage.setItem(LS_XP, String(nextXp));
           return nextXp;
         });
+        showRpgToast(`QUEST CLEAR! +${target.xpReward} STARDUST XP`);
       }
       const updated = prev.map((q) => (q.id === id ? { ...q, completed } : q));
       window.localStorage.setItem(LS_QUESTS, JSON.stringify(updated));
@@ -316,6 +338,11 @@ export function NebulaDesktop() {
           const data = (await res.json()) as { stardust: number };
           setStardust(data.stardust);
         }
+        showRpgToast(
+          mode === "focus"
+            ? "COSMIC FOCUS COMPLETE! TAKE A BREAK :3c"
+            : "BREAK OVER! READY FOR NEXT ORBIT"
+        );
         return;
       }
 
@@ -325,8 +352,13 @@ export function NebulaDesktop() {
         window.localStorage.setItem(LS_XP, String(nextXp));
         return nextXp;
       });
+      showRpgToast(
+        mode === "focus"
+          ? `COSMIC FOCUS COMPLETE! +${earned} XP`
+          : `RECHARGED! +${earned} XP`
+      );
     },
-    [user]
+    [user, showRpgToast]
   );
 
   const handleSaveNote = async () => {
@@ -369,14 +401,31 @@ export function NebulaDesktop() {
     { id: "synth", label: "SYNTH", icon: <Disc3 className="w-5 h-5 text-[#C084FC]" /> },
     { id: "quests", label: "QUESTS", icon: <ListChecks className="w-5 h-5 text-[#FDE047]" /> },
     { id: "notes", label: "NOTES", icon: <FileText className="w-5 h-5 text-[#38BDF8]" /> },
+    { id: "paint", label: "PAINT", icon: <Palette className="w-5 h-5 text-[#F472B6]" /> },
     { id: "system", label: "SYSTEM", icon: <Settings className="w-5 h-5 text-[#F5F0FF]" /> },
   ];
 
+  const themeFilterClass =
+    themePreset === "synthwave"
+      ? "hue-rotate-[18deg] saturate-125"
+      : themePreset === "emerald"
+        ? "hue-rotate-[-115deg] saturate-110"
+        : "";
+
   return (
-    <div className="relative min-h-screen md:h-screen md:overflow-hidden flex flex-col justify-between pb-14">
+    <div className={`pixel-cursor relative min-h-screen md:h-screen md:overflow-hidden flex flex-col justify-between pb-14 ${themeFilterClass}`}>
+      <BiosBootOverlay />
       <GalaxyBackdrop />
       {crtEnabled && (
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 crt-scanlines opacity-55" />
+      )}
+      {rpgToast && (
+        <div
+          role="status"
+          className="fixed bottom-14 right-4 z-50 pixel-bevel bg-[#1E173D] px-4 py-2.5 font-pixel text-[11px] text-[#5EEAD4] border-2 border-[#C084FC]"
+        >
+          &gt; {rpgToast}
+        </div>
       )}
 
       {/* Main Desktop Area */}
@@ -483,6 +532,17 @@ export function NebulaDesktop() {
           </RetroWindow>
 
           <RetroWindow
+            {...windows.paint}
+            isActive={activeId === "paint"}
+            onFocus={() => focusWindow("paint")}
+            onClose={() => closeWindow("paint")}
+            onMinimize={() => closeWindow("paint")}
+            onMove={(pos) => moveWindow("paint", pos)}
+          >
+            <CosmicPaintApp />
+          </RetroWindow>
+
+          <RetroWindow
             {...windows.system}
             isActive={activeId === "system"}
             onFocus={() => focusWindow("system")}
@@ -495,6 +555,8 @@ export function NebulaDesktop() {
               serverMode={serverMode}
               crtEnabled={crtEnabled}
               muted={muted}
+              themePreset={themePreset}
+              onChangeTheme={setThemePreset}
               onToggleCrt={() => setCrtEnabled((v) => !v)}
               onToggleMute={handleToggleMute}
               onAuthSuccess={handleAuthSuccess}

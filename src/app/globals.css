@@ -24,6 +24,43 @@
   font-family: var(--font-pixel), monospace;
 }
 
+.pixel-cursor {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath fill='%23080612' d='M1 1h2v2H1zM1 3h4v2H1zM1 5h6v2H1zM1 7h8v2H1zM1 9h6v2H1zM5 11h2v3H5z'/%3E%3Cpath fill='%23F5F0FF' d='M2 2h1v8H2zM3 4h1v5H3zM4 5h1v4H4zM5 6h2v2H5zM5 10h1v3H5z'/%3E%3Cpath fill='%235EEAD4' d='M2 2h1v1H2z'/%3E%3C/svg%3E") 1 1, auto;
+}
+
+@keyframes pixelRain {
+  0% {
+    transform: translateY(-6px);
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+}
+
+.pixel-rain-drop {
+  animation: pixelRain 0.9s steps(6) infinite;
+}
+
+@keyframes catBlink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.15);
+  }
+}
+
+.cat-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: catBlink 4.2s infinite;
+}
+
 .pixel-bevel {
   background-color: var(--nebula-surface);
   border-top: 2px solid rgba(139, 92, 246, 0.72);
