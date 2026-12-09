@@ -130,7 +130,7 @@ export function GalaxySynthApp() {
           aria-label="Synth volume"
           className="pixel-slider w-full cursor-pointer"
         />
-        <span className="tabular-nums w-9 text-right">{volume}%</span>
+        <span className="font-pixel text-[10px] tabular-nums w-10 text-right">{volume}%</span>
       </label>
     </div>
   );

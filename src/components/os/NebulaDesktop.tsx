@@ -647,7 +647,7 @@ export function NebulaDesktop() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <span className="pixel-bevel-inset px-2 py-0.5 font-mono text-[11px] text-[#FDE047] flex items-center gap-1 tabular-nums">
+          <span className="pixel-bevel-inset px-2 py-0.5 font-pixel text-[10px] text-[#FDE047] flex items-center gap-1 tabular-nums">
             <Sparkles className="w-3 h-3" />
             <span>{stardust}</span>
           </span>
@@ -674,7 +674,7 @@ export function NebulaDesktop() {
             {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
           </button>
 
-          <span className="pixel-bevel-inset px-2.5 py-0.5 font-mono text-xs text-[#5EEAD4] tabular-nums">
+          <span className="pixel-bevel-inset px-2.5 py-0.5 font-pixel text-[11px] text-[#5EEAD4] tabular-nums">
             {clockText}
           </span>
         </div>

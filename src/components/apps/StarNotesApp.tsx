@@ -21,7 +21,7 @@ export function StarNotesApp({
 }: StarNotesAppProps) {
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-between text-[11px] font-mono text-[#C4B5FD]">
+      <div className="flex items-center justify-between text-[10px] font-pixel text-[#C4B5FD]">
         <span className="tabular-nums">{content.length} / 10000 chars</span>
         <span className="text-[#5EEAD4]">{saving ? "Saving..." : savedLabel}</span>
       </div>

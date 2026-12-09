@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-pixel: var(--font-pixel);
-  --font-mono: var(--font-mono);
-  --font-sans: var(--font-sans);
+  --font-pixel: var(--font-pixel), monospace;
+  --font-mono: var(--font-pixel), monospace;
+  --font-sans: var(--font-pixel), monospace;
 }
 
 :root {
@@ -21,6 +21,14 @@
 }
 
 .font-pixel {
+  font-family: var(--font-pixel), monospace;
+}
+
+body,
+input,
+textarea,
+button,
+select {
   font-family: var(--font-pixel), monospace;
 }
 

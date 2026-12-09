@@ -110,7 +110,7 @@ export function PomodoroApp({
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-1 text-xs font-mono text-[#FDE047] tabular-nums shrink-0">
+        <div className="flex items-center gap-1 text-xs font-pixel text-[#FDE047] tabular-nums shrink-0">
           <Sparkles className="w-3.5 h-3.5" />
           <span>{stardust} XP</span>
         </div>
@@ -123,7 +123,7 @@ export function PomodoroApp({
         </div>
         <div
           data-testid="pomodoro-clock"
-          className="font-mono text-4xl sm:text-5xl font-bold tracking-wider text-[#5EEAD4] tabular-nums"
+          className="font-pixel text-3xl sm:text-4xl font-bold tracking-wider text-[#5EEAD4] tabular-nums"
         >
           {formatClock(remaining)}
         </div>
@@ -158,7 +158,7 @@ export function PomodoroApp({
 
       <SpaceCatCompanion mode={activePreset.mode} message={companionMsg} />
 
-      <div className="flex items-center justify-between text-[11px] font-mono text-[#A79BC9] px-0.5 tabular-nums">
+      <div className="flex items-center justify-between text-[10px] font-pixel text-[#A79BC9] px-0.5 tabular-nums">
         <span>Sessions today: {sessionsToday}</span>
         <span>Focus time: {focusMinutesToday}m</span>
       </div>
