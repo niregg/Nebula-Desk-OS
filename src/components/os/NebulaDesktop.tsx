@@ -36,7 +36,7 @@ const INITIAL_WINDOWS: Record<AppId, WindowState> = {
     id: "pomodoro",
     title: "POMODORO.EXE",
     isOpen: true,
-    position: { x: 112, y: 28 },
+    position: { x: 118, y: 24 },
     zIndex: 14,
     widthClass: "md:w-[400px]",
   },
@@ -44,33 +44,33 @@ const INITIAL_WINDOWS: Record<AppId, WindowState> = {
     id: "synth",
     title: "GALAXY_SYNTH.EXE",
     isOpen: true,
-    position: { x: 540, y: 36 },
+    position: { x: 544, y: 24 },
     zIndex: 13,
-    widthClass: "md:w-[350px]",
+    widthClass: "md:w-[356px]",
   },
   quests: {
     id: "quests",
     title: "QUEST_LOG.EXE",
     isOpen: true,
-    position: { x: 916, y: 28 },
+    position: { x: 924, y: 24 },
     zIndex: 12,
-    widthClass: "md:w-[420px]",
+    widthClass: "md:w-[460px]",
   },
   notes: {
     id: "notes",
     title: "STAR_NOTES.TXT",
-    isOpen: false,
-    position: { x: 590, y: 380 },
+    isOpen: true,
+    position: { x: 924, y: 344 },
     zIndex: 11,
-    widthClass: "md:w-[360px]",
+    widthClass: "md:w-[460px]",
   },
   system: {
     id: "system",
     title: "SYSTEM.EXE",
     isOpen: false,
-    position: { x: 460, y: 150 },
+    position: { x: 480, y: 140 },
     zIndex: 15,
-    widthClass: "md:w-[360px]",
+    widthClass: "md:w-[370px]",
   },
 };
 
@@ -90,6 +90,7 @@ export function NebulaDesktop() {
 
   const [crtEnabled, setCrtEnabled] = useState(true);
   const [muted, setMuted] = useState(false);
+  const [startMenuOpen, setStartMenuOpen] = useState(false);
   const [clockText, setClockText] = useState("00:00");
 
   // Data & Cloud/Guest State
@@ -372,7 +373,7 @@ export function NebulaDesktop() {
         {/* Desktop Icon Rail */}
         <nav
           aria-label="Desktop Shortcuts"
-          className="flex md:flex-col flex-wrap gap-2.5 mb-4 md:mb-0 md:w-20"
+          className="flex md:flex-col flex-wrap gap-3 mb-4 md:mb-0 md:w-20"
         >
           {desktopIcons.map((item) => {
             const open = windows[item.id].isOpen;
@@ -384,12 +385,16 @@ export function NebulaDesktop() {
                   galaxyAudio.playUiClick(560);
                   focusWindow(item.id);
                 }}
-                className={`pixel-btn p-2 flex flex-col items-center justify-center gap-1.5 min-w-[72px] ${
-                  open && activeId === item.id ? "!bg-[#3B1D7A] ring-1 ring-[#5EEAD4]" : ""
+                className={`group p-2 flex flex-col items-center justify-center gap-1.5 min-w-[72px] rounded-none transition-colors ${
+                  open && activeId === item.id
+                    ? "bg-[#6D28D9]/35 border border-[#C084FC]/70"
+                    : "border border-transparent hover:bg-[#3B1D7A]/30 hover:border-[#7C5CFF]/40"
                 }`}
               >
-                {item.icon}
-                <span className="font-pixel text-[9px] tracking-tight text-[#F5F0FF]">
+                <span className="pixel-bevel p-2 bg-[#1A1336]/90 group-hover:scale-105 transition-transform">
+                  {item.icon}
+                </span>
+                <span className="font-pixel text-[9px] tracking-tight text-[#F5F0FF] drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
                   {item.label}
                 </span>
               </button>
@@ -482,6 +487,41 @@ export function NebulaDesktop() {
         </div>
       </main>
 
+      {/* RPG Start Menu Popup (inspired by Image 3) */}
+      {startMenuOpen && (
+        <div className="fixed bottom-12 left-2.5 z-40 w-52 pixel-bevel bg-[#1B123A] p-2 space-y-1">
+          <div className="px-2 py-1 border-b border-[#6D4AFF]/40 font-pixel text-[10px] text-[#5EEAD4]">
+            COMMAND MENU
+          </div>
+          {desktopIcons.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                galaxyAudio.playUiClick(580);
+                focusWindow(item.id);
+                setStartMenuOpen(false);
+              }}
+              className="w-full px-2.5 py-1.5 flex items-center gap-2 text-left font-pixel text-[10px] text-[#F5F0FF] hover:bg-[#6D28D9]/60"
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              galaxyAudio.playUiClick(480);
+              setWindows(INITIAL_WINDOWS);
+              setStartMenuOpen(false);
+            }}
+            className="w-full px-2.5 py-1.5 border-t border-[#6D4AFF]/40 text-left font-pixel text-[10px] text-[#C084FC] hover:bg-[#6D28D9]/60"
+          >
+            &gt; RESET LAYOUT
+          </button>
+        </div>
+      )}
+
       {/* Retro OS Taskbar (inspired by Image 2 & Image 3) */}
       <footer className="fixed bottom-0 inset-x-0 z-30 h-11 bg-[#141028] border-t-2 border-[#7C5CFF]/70 px-2.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 overflow-x-auto">
@@ -489,9 +529,11 @@ export function NebulaDesktop() {
             type="button"
             onClick={() => {
               galaxyAudio.playUiClick(620);
-              focusWindow("system");
+              setStartMenuOpen((o) => !o);
             }}
-            className="pixel-btn px-2.5 py-1 font-pixel text-[10px] text-[#5EEAD4] shrink-0"
+            className={`pixel-btn px-2.5 py-1 font-pixel text-[10px] text-[#5EEAD4] shrink-0 ${
+              startMenuOpen ? "!bg-[#6D28D9]" : ""
+            }`}
           >
             NEBULA_OS
           </button>

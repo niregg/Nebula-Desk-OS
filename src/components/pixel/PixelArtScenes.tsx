@@ -41,6 +41,71 @@ export function GalaxyBackdrop() {
           }}
         />
       ))}
+
+      {/* Cozy Cosmic Desk & Night Window Panorama (fills lower canvas with Image 1 + Image 3 atmosphere) */}
+      <svg
+        viewBox="0 0 640 220"
+        shapeRendering="crispEdges"
+        preserveAspectRatio="xMidYMax slice"
+        className="hidden md:block absolute bottom-10 inset-x-0 w-full h-[300px] opacity-80"
+      >
+        {/* Cosmic Window Frame (center-left) */}
+        <rect x="210" y="18" width="160" height="106" fill="#2A1D54" />
+        <rect x="216" y="24" width="148" height="94" fill="#090516" />
+        {/* Window Nebula & Crescent Moon */}
+        <rect x="224" y="42" width="76" height="34" fill="#1C103D" />
+        <rect x="280" y="56" width="68" height="28" fill="#2B1659" />
+        <rect x="330" y="34" width="16" height="16" fill="#E9D5FF" />
+        <rect x="335" y="34" width="12" height="12" fill="#090516" />
+        <rect x="238" y="34" width="3" height="3" fill="#5EEAD4" />
+        <rect x="266" y="48" width="2" height="2" fill="#F5F0FF" />
+        <rect x="306" y="38" width="3" height="3" fill="#C084FC" />
+        {/* Window Blinds / Crossbar */}
+        <rect x="216" y="68" width="148" height="4" fill="#2A1D54" />
+        <rect x="288" y="24" width="4" height="94" fill="#2A1D54" />
+        {/* Hanging Pixel Ivy */}
+        <rect x="220" y="24" width="6" height="18" fill="#10B981" />
+        <rect x="226" y="28" width="4" height="24" fill="#059669" />
+        <rect x="352" y="24" width="6" height="22" fill="#10B981" />
+        <rect x="346" y="30" width="4" height="16" fill="#34D399" />
+
+        {/* Desk Surface */}
+        <rect x="0" y="148" width="640" height="72" fill="#120C24" />
+        <rect x="0" y="148" width="640" height="4" fill="#4C358A" />
+        <rect x="0" y="152" width="640" height="3" fill="#261A4D" />
+
+        {/* Left Potted Pixel Plant */}
+        <rect x="116" y="116" width="24" height="32" fill="#3B266E" />
+        <rect x="112" y="112" width="32" height="6" fill="#5B3CA6" />
+        <rect x="124" y="88" width="6" height="24" fill="#10B981" />
+        <rect x="110" y="94" width="14" height="8" fill="#34D399" />
+        <rect x="130" y="90" width="16" height="8" fill="#059669" />
+        <rect x="116" y="80" width="12" height="8" fill="#5EEAD4" />
+
+        {/* Retro CRT Monitor on Desk */}
+        <rect x="248" y="88" width="76" height="54" fill="#322559" />
+        <rect x="252" y="92" width="68" height="42" fill="#0A0618" />
+        <rect x="262" y="102" width="48" height="4" fill="#5EEAD4" opacity="0.6" />
+        <rect x="262" y="110" width="32" height="4" fill="#A855F7" opacity="0.7" />
+        <rect x="262" y="118" width="40" height="4" fill="#38BDF8" opacity="0.5" />
+        <rect x="276" y="142" width="20" height="6" fill="#241942" />
+        {/* Pixel Keyboard */}
+        <rect x="242" y="158" width="88" height="12" fill="#2E2154" />
+        <rect x="246" y="160" width="80" height="4" fill="#7C5CFF" opacity="0.7" />
+
+        {/* Steaming Purple Galaxy Mug */}
+        <rect x="352" y="132" width="16" height="16" fill="#7C3AED" />
+        <rect x="368" y="135" width="4" height="8" fill="#A855F7" />
+        <rect x="356" y="122" width="2" height="6" fill="#C4B5FD" opacity="0.6" />
+        <rect x="362" y="118" width="2" height="8" fill="#5EEAD4" opacity="0.5" />
+
+        {/* Right Potted Fern */}
+        <rect x="466" y="118" width="28" height="30" fill="#432B7A" />
+        <rect x="462" y="114" width="36" height="6" fill="#6D4AFF" />
+        <rect x="454" y="96" width="52" height="18" fill="#059669" />
+        <rect x="462" y="88" width="36" height="12" fill="#10B981" />
+        <rect x="472" y="82" width="16" height="8" fill="#5EEAD4" />
+      </svg>
     </div>
   );
 }

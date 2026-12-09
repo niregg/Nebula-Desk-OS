@@ -113,7 +113,7 @@ export function GalaxySynthApp() {
           value={volume}
           onChange={(e) => handleVolumeChange(Number(e.target.value))}
           aria-label="Synth volume"
-          className="w-full accent-[#A855F7] cursor-pointer"
+          className="pixel-slider w-full cursor-pointer"
         />
         <span className="tabular-nums w-9 text-right">{volume}%</span>
       </label>

@@ -86,3 +86,37 @@
 .star-twinkle {
   animation: twinkle 3.6s ease-in-out infinite;
 }
+
+.pixel-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 10px;
+  background: #0b0817;
+  border: 2px solid #04020a;
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.45);
+}
+
+.pixel-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 18px;
+  background: #a855f7;
+  border-top: 2px solid #e9d5ff;
+  border-left: 2px solid #e9d5ff;
+  border-right: 2px solid #04020a;
+  border-bottom: 2px solid #04020a;
+  cursor: pointer;
+}
+
+.pixel-slider::-moz-range-thumb {
+  width: 14px;
+  height: 18px;
+  border-radius: 0;
+  background: #a855f7;
+  border-top: 2px solid #e9d5ff;
+  border-left: 2px solid #e9d5ff;
+  border-right: 2px solid #04020a;
+  border-bottom: 2px solid #04020a;
+  cursor: pointer;
+}
